@@ -1,6 +1,6 @@
 // Offline support: cache the whole app on install and serve it from the cache.
 // Change VERSION whenever a file changes, so installed copies pick up the update.
-const VERSION = 'tuppence-867a3de6';
+const VERSION = 'tuppence-2f2726e7';
 const PREFIX = 'tuppence-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',

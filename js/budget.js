@@ -2,12 +2,23 @@
 import { pad, uid, addDays } from './dates.js';
 
 export const IN = 'in'; // the "envelope" of money that arrives
-export const emptyState = () => ({ v: 1, currency: 'GBP', accounts: [{ id: 'main', name: 'Current account' }], groups: ['Bills', 'Every day', 'Putting by'], envelopes: [], txns: [], assigned: {}, repeats: [], sample: false, settings: { theme: 'auto' } });
+export const emptyState = () => ({ v: 1, currency: 'INR', accounts: [{ id: 'main', name: 'Current account' }], worth: [], groups: ['Bills', 'Every day', 'Putting by'], envelopes: [], txns: [], assigned: {}, repeats: [], sample: false, settings: { theme: 'auto' } });
 export const monthOf = (date) => date.slice(0, 7);
 export function addMonths(m, n) { const [y, k] = m.split('-').map(Number); const t = y * 12 + k - 1 + n; return `${Math.floor(t / 12)}-${pad((t % 12) + 1)}`; }
 export const monthsBetween = (a, b) => { const f = (m) => { const [y, k] = m.split('-').map(Number); return y * 12 + k; }; return f(b) - f(a); };
 
 export const balance = (s, acct) => s.txns.reduce((n, t) => n + (!acct || t.acct === acct ? t.amount : 0) + (t.to && (!acct || t.to === acct) ? -t.amount : 0), 0);
+
+/** A payment as one line per envelope. Split payments have several, and they always add up to the whole. */
+export const lines = (t) => (t.parts?.length ? t.parts.map((p) => ({ ...t, env: p.env, amount: p.amount })) : [t]);
+
+/** Things outside the budget: what you own and what you owe, each with a value that can change over time. */
+export function valueAt(item, month) { let best = null; for (const v of item.values) if (monthOf(v.date) <= month && (!best || v.date >= best.date)) best = v; return best ? (item.kind === 'owe' ? -best.amount : best.amount) : 0; }
+export function setValue(item, date, amount) { item.values = [...item.values.filter((v) => v.date !== date), { date, amount }].sort((a, b) => (a.date < b.date ? -1 : 1)); }
+export function netWorth(s, month) {
+  const cash = balance({ txns: s.txns.filter((t) => monthOf(t.date) <= month) }); const items = (s.worth || []).map((x) => valueAt(x, month));
+  return { cash, own: items.filter((n) => n > 0).reduce((a, b) => a + b, 0), owe: items.filter((n) => n < 0).reduce((a, b) => a - b, 0), total: items.reduce((a, b) => a + b, cash) };
+}
 
 /** What an envelope still needs this month to be on track for its goal. */
 export function need(env, assigned, carry, month) {
@@ -23,7 +34,7 @@ export function need(env, assigned, carry, month) {
 export function overview(s, month) {
   const rows = new Map(s.envelopes.map((e) => [e.id, { env: e, assigned: 0, spent: 0, carry: 0, available: 0, need: 0 }]));
   let ready = 0; let income = 0; let spent = 0; const unsorted = [];
-  for (const t of s.txns) {
+  for (const t of s.txns.flatMap(lines)) {
     const m = monthOf(t.date);
     if (t.to || m > month) continue;
     if (t.env === IN) { ready += t.amount; if (m === month) income += t.amount; continue; }
@@ -74,8 +85,8 @@ export const nextDate = (r) => nth(r.start, r.every, r.n);
 export function postRepeats(s, today) {
   let count = 0;
   for (const r of s.repeats) while (nextDate(r) <= today && count < 500) {
-    const { payee, env, amount, acct, note } = r;
-    s.txns.push({ id: uid(), date: nextDate(r), payee, env, amount, acct, note, rep: r.id });
+    const { payee, env, amount, acct, note, parts } = r;
+    s.txns.push({ id: uid(), date: nextDate(r), payee, env, amount, acct, note, rep: r.id, ...(parts ? { parts: parts.map((p) => ({ ...p })) } : {}) });
     r.n += 1; count += 1;
   }
   return count;
@@ -114,6 +125,13 @@ export function sample(today, currency = 'GBP') {
     add(day(2), 'To savings', null, -30000, { to: 'save' });
     s.assigned[m] = { rent: 92500, power: 11000, phone: 1800, food: 32000, bus: 9000, out: 12000, home: 6000, ...(i < 5 ? { trip: 16000, rain: 25000, gifts: 3500 } : {}) };
   }
+  const shop = s.txns.filter((t) => t.env === 'food').at(-2); if (shop) { const x = Math.round(shop.amount * 0.3 / 100) * 100; Object.assign(shop, { env: null, parts: [{ env: 'food', amount: shop.amount - x }, { env: 'gifts', amount: x }] }); }
+  s.worth = [{ id: 'w1', name: 'Scooter', kind: 'own', values: [{ date: `${first}-01`, amount: 210000 }, { date: `${addMonths(first, 3)}-01`, amount: 195000 }] }, { id: 'w2', name: 'Student loan', kind: 'owe', values: Array.from({ length: 6 }, (_, i) => ({ date: `${addMonths(first, i)}-01`, amount: 480000 - i * 12000 })) }];
   s.repeats = [['Salary', IN, 203000, 1], ['Harbour Lettings', 'rent', -92500, 1], ['Pocket Mobile', 'phone', -1800, 6]].map(([payee, env, amount, d], i) => { const r = { id: `r${i}`, payee, env, amount, acct: 'main', note: '', every: 'month', start: `${first}-${pad(d)}`, n: 0 }; while (nextDate(r) <= today) r.n += 1; return r; });
-  return s;
+  return currency === 'INR' ? rupees(s) : s;
+}
+/** The same example at Indian prices. */
+function rupees(s) {
+  const k = (n) => Math.sign(n) * Math.round(Math.abs(n) / 40) * 1000; s.envelopes.forEach((e) => { e.goal.amount = k(e.goal.amount); }); s.txns.forEach((t) => { if (t.parts) { t.parts.forEach((p) => { p.amount = k(p.amount); }); t.amount = t.parts.reduce((n, p) => n + p.amount, 0); } else t.amount = k(t.amount); });
+  s.repeats.forEach((r) => { r.amount = k(r.amount); }); for (const m of Object.values(s.assigned)) for (const id of Object.keys(m)) m[id] = k(m[id]); s.worth.forEach((w) => w.values.forEach((v) => { v.amount = k(v.amount); })); s.envelopes.find((e) => e.id === 'trip').name = 'Goa'; return s;
 }

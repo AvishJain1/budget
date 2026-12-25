@@ -25,15 +25,18 @@ Most money apps tell you where it went. An envelope budget decides where it's go
 - **Goals.** So much every month, or a total by a date with the monthly share worked out. "Fill to goals" tops everything up in one go.
 - **Overspending handled.** Move money between envelopes, or let it carry into next month.
 - **Payments that fill themselves in.** Type a payee and Tuppence picks last time's envelope. Rent, wages and bills can repeat on their own.
-- **Bank statements.** Import a CSV from any bank. It works out the columns, date order and number style, and skips payments you already have.
+- **Split payments.** One supermarket trip can go to groceries and presents. The last part fills itself in, and the parts have to add up.
+- **Bank statements.** Import a CSV from any bank. It works out the columns, date order and number style, lets you change any it got wrong, and skips payments you already have.
 - **Several accounts,** with transfers that don't count as spending.
-- **Trends.** Each envelope beside your usual month, spending by month, and everything you have over time.
-- **Yours.** Undo on every change, backup and restore, CSV export, sixteen currencies, light and dark, offline.
+- **Trends.** Each envelope beside your usual month, spending by month, and your net worth over time. Add things outside the budget, such as a house, investments or a loan.
+- **Yours.** Undo on every change, backup and restore, CSV export, rupees by default with lakh grouping and fifteen other currencies, light and dark, offline.
 
 ## Screenshots
 
+<img src="docs/screenshots/split.png.png" width="49%" alt="Splitting one payment between envelopes">
 <img src="docs/screenshots/payments.png.png" width="49%" alt="Payments and accounts">
 <img src="docs/screenshots/trends.png.png" width="49%" alt="This month against your usual one">
+<img src="docs/screenshots/worth.png.png" width="49%" alt="Net worth, with things owned and owed">
 <img src="docs/screenshots/dark.png.png" width="49%" alt="Dark theme">
 <img src="docs/screenshots/phone.png.png" width="24%" alt="Envelopes on a phone">
 <img src="docs/screenshots/phone-trends.png.png" width="24%" alt="Trends on a phone">

@@ -19,4 +19,6 @@ export const ICONS = {
   text: '<path d="M5 7V5h14v2M12 5v14M9.5 19h5"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V4H4v12h4"/>',
   front: '<path d="M12 20V9M7 13l5-5 5 5M4 4h16"/>',
+  group: '<path d="M8 8h5v5H8zM12 12h5v5h-5z"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>',
+  split: '<path d="M12 20v-7L5 6M12 13l7-7M5 10V6h4M15 6h4v4"/>',
 };

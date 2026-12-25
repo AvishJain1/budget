@@ -1,7 +1,9 @@
 // Money is always a whole number of the smallest unit (pence, cents), never a float.
-export const CURRENCIES = ['GBP', 'EUR', 'USD', 'INR', 'CAD', 'AUD', 'NZD', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'JPY', 'SGD', 'ZAR', 'BRL'];
+export const CURRENCIES = ['INR', 'GBP', 'EUR', 'USD', 'CAD', 'AUD', 'NZD', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'JPY', 'SGD', 'ZAR', 'BRL'];
 const cache = {};
-const nf = (cur, whole) => (cache[cur + whole] ||= new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', ...(whole ? { maximumFractionDigits: 0, minimumFractionDigits: 0 } : {}) }));
+// Rupees are grouped in lakhs for English readers too: ₹1,25,000.
+const place = (cur) => (cur === 'INR' && /^en/i.test(globalThis.navigator?.language || 'en') ? 'en-IN' : undefined);
+const nf = (cur, whole) => (cache[cur + whole] ||= new Intl.NumberFormat(place(cur), { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', ...(whole ? { maximumFractionDigits: 0, minimumFractionDigits: 0 } : {}) }));
 export const digits = (cur) => nf(cur, false).resolvedOptions().maximumFractionDigits;
 export const money = (n, cur) => nf(cur, false).format(n / 10 ** digits(cur));
 export const short = (n, cur) => nf(cur, true).format(n / 10 ** digits(cur));

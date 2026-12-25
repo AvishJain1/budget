@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IN, emptyState, sample, overview, assign, move, fillGoals, balance, nth, postRepeats, addMonths, monthsBetween, need, guessEnvelope, spending } from '../js/budget.js';
+import { IN, emptyState, sample, overview, assign, move, fillGoals, balance, nth, postRepeats, addMonths, monthsBetween, need, guessEnvelope, spending, lines, netWorth, valueAt, setValue } from '../js/budget.js';
 import { parseMoney, applyEntry, plainAmount, money, digits } from '../js/money.js';
 import { parseCSV, parseDate, guessColumns, readRows, toCSV } from '../js/csv.js';
 import { rosette } from '../js/guilloche.js';
@@ -85,3 +85,14 @@ test('payees remember their envelope; trends compare with usual', () => {
 test('a name always draws the same rosette, and different names differ', () => {
   assert.equal(rosette('Rent'), rosette('Rent')); assert.notEqual(rosette('Rent'), rosette('Food')); assert.ok(!rosette('Food').includes('NaN'));
 });
+
+test('a split payment counts once in the account and in each envelope', () => {
+  const s = base(); s.txns = [tx('2026-01-01', IN, 100000), tx('2026-01-05', null, -5000, { parts: [{ env: 'a', amount: -3500 }, { env: 'b', amount: -1500 }] })]; const o = overview(s, '2026-01'); assert.equal(row(o, 'a').spent, 3500); assert.equal(row(o, 'b').spent, 1500); assert.equal(o.spent, 5000); assert.equal(balance(s), 95000); assert.equal(o.unsorted.length, 0);
+  s.txns[1].parts[1].env = null; const p = overview(s, '2026-01'); assert.equal(p.unsorted.length, 1); assert.equal(p.unsorted[0].amount, -1500); assert.equal(lines(s.txns[0]).length, 1);
+  s.repeats = [{ id: 'r', payee: 'x', env: null, amount: -200, acct: 'main', every: 'month', start: '2026-01-01', n: 0, parts: [{ env: 'a', amount: -200 }] }]; postRepeats(s, '2026-01-02'); assert.deepEqual(s.txns.at(-1).parts, [{ env: 'a', amount: -200 }]);
+});
+test('net worth adds what you own and takes off what you owe, as it was that month', () => {
+  const s = base(); s.txns = [tx('2026-01-01', IN, 1000)]; const car = { kind: 'own', values: [] }; setValue(car, '2026-01-10', 500); setValue(car, '2026-03-01', 400); setValue(car, '2026-03-01', 450); s.worth = [car, { kind: 'owe', values: [{ date: '2026-02-01', amount: 2000 }] }];
+  assert.deepEqual([valueAt(car, '2025-12'), valueAt(car, '2026-02'), valueAt(car, '2026-03')], [0, 500, 450]); assert.deepEqual(netWorth(s, '2026-01'), { cash: 1000, own: 500, owe: 0, total: 1500 }); assert.deepEqual(netWorth(s, '2026-03'), { cash: 1000, own: 450, owe: 2000, total: -550 });
+});
+test('the rupee example still adds up', () => { const s = sample('2026-06-20', 'INR'); const o = overview(s, '2026-06'); assert.equal(o.ready + o.rows.reduce((n, r) => n + r.available, 0) + o.unsorted.reduce((n, t) => n + t.amount, 0), balance(s)); assert.ok(s.txns.some((t) => t.parts)); for (const t of s.txns) if (t.parts) assert.equal(t.parts.reduce((n, p) => n + p.amount, 0), t.amount); assert.match(money(12500000, 'INR'), /₹1,25,000\.00/); });
