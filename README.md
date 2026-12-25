@@ -10,7 +10,7 @@ Free, works offline, installs to your home screen, and needs no account.
 
 [**Open Tuppence →**](https://avishjain1.github.io/budget/)
 
-<img src="docs/screenshots/budget.png.png" width="760" alt="The month as a banknote, with envelopes below">
+<img src="docs/screenshots/budget.png" width="760" alt="The month as a banknote, with envelopes below">
 
 </div>
 
@@ -33,13 +33,13 @@ Most money apps tell you where it went. An envelope budget decides where it's go
 
 ## Screenshots
 
-<img src="docs/screenshots/split.png.png" width="49%" alt="Splitting one payment between envelopes">
-<img src="docs/screenshots/payments.png.png" width="49%" alt="Payments and accounts">
-<img src="docs/screenshots/trends.png.png" width="49%" alt="This month against your usual one">
-<img src="docs/screenshots/worth.png.png" width="49%" alt="Net worth, with things owned and owed">
-<img src="docs/screenshots/dark.png.png" width="49%" alt="Dark theme">
-<img src="docs/screenshots/phone.png.png" width="24%" alt="Envelopes on a phone">
-<img src="docs/screenshots/phone-trends.png.png" width="24%" alt="Trends on a phone">
+<img src="docs/screenshots/split.png" width="49%" alt="Splitting one payment between envelopes">
+<img src="docs/screenshots/payments.png" width="49%" alt="Payments and accounts">
+<img src="docs/screenshots/trends.png" width="49%" alt="This month against your usual one">
+<img src="docs/screenshots/worth.png" width="49%" alt="Net worth, with things owned and owed">
+<img src="docs/screenshots/dark.png" width="49%" alt="Dark theme">
+<img src="docs/screenshots/phone.png" width="24%" alt="Envelopes on a phone">
+<img src="docs/screenshots/phone-trends.png" width="24%" alt="Trends on a phone">
 
 ## Shortcuts
 
