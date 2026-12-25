@@ -31,6 +31,8 @@ Most money apps tell you where it went. An envelope budget decides where it's go
 - **Trends.** Each envelope beside your usual month, spending by month, and your net worth over time. Add things outside the budget, such as a house, investments or a loan.
 - **Yours.** Undo on every change, backup and restore, CSV export, rupees by default with lakh grouping and fifteen other currencies, light and dark, offline.
 
+New here? A guided tour starts the first time you open it, and lives in Settings after that.
+
 ## Screenshots
 
 <img src="docs/screenshots/split.png" width="49%" alt="Splitting one payment between envelopes">

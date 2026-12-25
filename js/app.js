@@ -6,6 +6,8 @@ import { CURRENCIES, money, short, digits, parseMoney, applyEntry, plainAmount }
 import { IN, emptyState, sample, monthOf, addMonths, balance, overview, assign, move, fillGoals, nextDate, postRepeats, guessEnvelope, spending, lines, valueAt, setValue, netWorth } from './budget.js';
 import { parseCSV, guessColumns, readRows, toCSV } from './csv.js';
 import { rosette, band } from './guilloche.js';
+import { setupTour, tourRow } from './tour.js';
+import { TOUR } from './steps.js';
 
 const localCurrency = () => { const r = new Intl.Locale(navigator.language).maximize().region; return { GB: 'GBP', US: 'USD', IN: 'INR', CA: 'CAD', AU: 'AUD', NZ: 'NZD', CH: 'CHF', SE: 'SEK', NO: 'NOK', DK: 'DKK', PL: 'PLN', JP: 'JPY', SG: 'SGD', ZA: 'ZAR', BR: 'BRL' }[r] || 'INR'; };
 const store = createStore({ key: 'tuppence.v1', empty: () => sample(todayKey(), 'INR'), migrate: (st) => { st.worth ||= []; return st; } });
@@ -206,7 +208,7 @@ function fresh() {
 }
 function settings() {
   const s = S();
-  const sh = sheet({ title: 'Settings', body: h`<div class="settings"><div class="setting"><b>Theme</b>${segmented('theme', s.settings.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+  const sh = sheet({ title: 'Settings', body: h`<div class="settings">${tourRow}<div class="setting"><b>Theme</b>${segmented('theme', s.settings.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
     <div class="setting"><div><b>Backup</b><p>Your budget lives only in this browser. Keep a copy somewhere safe.</p></div><div class="row"><button class="btn small" data-x="b">Back up</button><button class="btn small" data-x="r">Restore</button></div></div>
     <div class="setting"><div><b>Payments as a spreadsheet</b><p>A CSV file that any spreadsheet can open.</p></div><button class="btn small" data-x="csv">Export</button></div><div class="setting"><div><b>Start again</b><p>Clear everything and set up a new budget.</p></div><button class="btn small" data-x="f">Start again</button></div></div>` });
   sh.el.addEventListener('click', async (e) => {
@@ -275,4 +277,5 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => appl
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 route();
 catchUp();
+setupTour(TOUR);
 registerServiceWorker();
